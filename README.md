@@ -66,21 +66,21 @@
             </td>
         </tr>
         <tr>
-            <td>Redis 7.2.16</td>
+            <td>Redis 7.2.17</td>
             <td>redis-7-2</td>
             <td>16379:6379</td>
             <td>local_network</td>
             <td></td>
         </tr>
         <tr>
-            <td>ValKey 8.1.10</td>
+            <td>ValKey 8.1.12</td>
             <td>valkey-8-1</td>
             <td>26379:6379</td>
             <td>local_network</td>
             <td></td>
         </tr>
         <tr>
-            <td>MongoDB 7.0.45</td>
+            <td>MongoDB 7.0.48</td>
             <td>mongo-7-0</td>
             <td>27017:27017</td>
             <td>local_network</td>
@@ -90,7 +90,7 @@
             </td>
         </tr>
         <tr>
-            <td>PHP-FPM 8.4.27 for CodeSniffer</td>
+            <td>PHP-FPM 8.4.28 for CodeSniffer</td>
             <td>php-fpm-cf</td>
             <td>10000:9000</td>
             <td>local_network</td>
@@ -117,7 +117,7 @@
             </td>
         </tr>
         <tr>
-            <td>Node.js 24.22.0 LTS (npm)</td>
+            <td>Node.js 24.22.3 LTS (npm)</td>
             <td>node-24</td>
             <td></td>
             <td>local_network</td>
@@ -259,4 +259,4 @@ The container is a plain Node.js instance without a project mount.
 /usr/local/lib/node_modules/npm
 ```
 
-Alternatively, add the image `node:24.22.0-alpine` directly as a **Docker** interpreter (**Add Remote...** > **Docker**); the IDE then mounts the project itself.
+Alternatively, add the image `node:24.22.3-alpine` directly as a **Docker** interpreter (**Add Remote...** > **Docker**); the IDE then mounts the project itself.
