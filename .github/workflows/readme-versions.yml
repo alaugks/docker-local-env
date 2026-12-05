@@ -1,0 +1,72 @@
+# Keeps the version numbers in README.md in sync with docker-compose.yml and the
+# Dockerfiles. Claude updates the README and the change is proposed as a PR.
+# Authenticates with Workload Identity Federation (no API key), see
+# https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions
+# Requires the repository variables ANTHROPIC_FEDERATION_RULE_ID,
+# ANTHROPIC_ORGANIZATION_ID and ANTHROPIC_SERVICE_ACCOUNT_ID.
+name: Sync README versions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docker-compose.yml
+      - "Dockerfile*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: readme-versions
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Update README
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_IDENTITY_TOKEN_FILE: ${{ runner.temp }}/gha-jwt
+        run: |
+          # fetched right before use, the GitHub OIDC token expires after a few minutes
+          curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+            | jq -er .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+          claude -p "docker-compose.yml and Dockerfile* are the source of truth for versions.
+          Update README.md so that all version numbers match them, both in the table under
+          '## Services' and in other mentions of image tags. Ignore comments in those files,
+          they may be outdated. Change version numbers only. Edit no other file." \
+            --model haiku \
+            --tools "Read,Glob,Grep,Edit" \
+            --allowedTools "Read(./**),Glob,Grep,Edit(./README.md)"
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "README.md is up to date"
+            exit 0
+          fi
+          test "$(git diff --name-only)" = "README.md" || { echo "Unexpected files changed" >&2; exit 1; }
+          branch="readme-versions"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "Sync README versions"
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
+            gh pr create \
+              --title "Sync README versions" \
+              --body "Version numbers updated by Claude. Please check the diff before merging."
+          fi
