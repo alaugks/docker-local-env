@@ -90,53 +90,49 @@ services:
       - local_network
     restart: always
 
-  # S3Mock 5.1.0
-  s3mock:
-    image: adobe/s3mock:5.1.0@sha256:65cf60155a2e235fe7d5bf6c633747d6fc7ed93f9f5a6727d86470026b83c2a2
-    container_name: s3mock
-    ports:
-      - "9092:9090"
-    volumes:
-      - s3mock:/data
-    networks:
-      - local_network
-    restart: always
-    environment:
-      - initialBuckets=test-bucket
-
-  # min.io RELEASE.2025-10-15T17-29-55Z (built from source)
-  minio:
-    build:
-      context: .
-      dockerfile: Dockerfile.minio
-      args:
-        RELEASE: RELEASE.2025-10-15T17-29-55Z
-    image: local/minio:RELEASE.2025-10-15T17-29-55Z
-    container_name: minio
+  # RustFS 1.0.7 (S3-compatible, with web console)
+  rustfs:
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    container_name: rustfs
     ports:
       - "9004:9000"
       - "9005:9001"
     volumes:
-      - minio:/data
+      - rustfs:/data
     networks:
-      - local_network
+      local_network:
+        # keeps http://minio:9000 working for existing projects
+        aliases:
+          - minio
     restart: always
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: dev-password
-    command: server /data --console-address ":9001"
+      RUSTFS_ACCESS_KEY: rustfs
+      RUSTFS_SECRET_KEY: dev-password
+      RUSTFS_CONSOLE_ENABLE: "true"
 
+  # AWS CLI 2.43.3, creates the public test bucket and exits
   createbuckets:
-    image: minio/mc
+    image: amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d
     depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      /usr/bin/mc alias set minio http://minio:9000 minio dev-password;
-      /usr/bin/mc mb minio/testS3bucket;
-      /usr/bin/mc policy set public minio/testS3bucket;
-      exit 0;
-      "
+      - rustfs
+    networks:
+      - local_network
+    environment:
+      AWS_ACCESS_KEY_ID: rustfs
+      AWS_SECRET_ACCESS_KEY: dev-password
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://rustfs:9000
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        n=0
+        until aws s3api list-buckets >/dev/null 2>&1; do
+          n=$$((n+1)); [ $$n -lt 30 ] || { echo "RustFS not reachable" >&2; exit 1; }
+          sleep 2
+        done
+        aws s3api head-bucket --bucket test-bucket 2>/dev/null || aws s3api create-bucket --bucket test-bucket
+        aws s3api put-bucket-policy --bucket test-bucket --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::test-bucket/*"]}]}'
 
   # MongoDB 7.0.43
   mongo-7-0:
@@ -177,10 +173,8 @@ volumes:
     name: redis-7-2
   valkey-8-1:
     name: valkey-8-1
-  s3mock:
-    name: s3mock
-  minio:
-    name: minio
+  rustfs:
+    name: rustfs
   mongo-7-0:
     name: mongo-7-0
   mock-saml:

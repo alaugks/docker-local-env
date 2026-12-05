@@ -97,23 +97,27 @@
             <td></td>
         </tr>
         <tr>
-            <td>S3Mock 5.1.0</td>
-            <td>s3mock</td>
-            <td>9092:9090</td>
-            <td>local_network</td>
-            <td></td>
-        </tr>
-        <tr>
-            <td>min.io RELEASE.2025-10-15T17-29-55Z</td>
-            <td>minio</td>
+            <td>RustFS 1.0.7</td>
+            <td>rustfs</td>
             <td>
-                9004:9000<br>
-                9005:9001 (MinIO Console)
+                9004:9000 (S3 API)<br>
+                9005:9001 (<a href="http://localhost:9005/rustfs/console/">RustFS Console</a>)
             </td>
             <td>local_network</td>
             <td>
-                RootUsername: minio<br>
-                RootPassword: dev-password<br>
+                <b>Console (UI)</b><br>
+                URL: http://localhost:9005/rustfs/console/<br>
+                Account: rustfs<br>
+                Key: dev-password<br>
+                <br>
+                <b>S3 API</b><br>
+                Endpoint (host): http://localhost:9004<br>
+                Endpoint (local_network): http://rustfs:9000<br>
+                AccessKey: rustfs<br>
+                SecretKey: dev-password<br>
+                Region: us-east-1<br>
+                Path-style access: enabled<br>
+                Test bucket: test-bucket (public read)<br>
             </td>
         </tr>
         <tr>
@@ -129,7 +133,7 @@
 ## Network
 
 All services are attached to the Docker network `local_network` (bridge driver, fixed name).
-Containers in this network reach each other by their container name, e.g. `minio:9000`
+Containers in this network reach each other by their container name, e.g. `rustfs:9000` (also reachable as `minio:9000`)
 (the host ports from the table above are only needed from the host machine).
 
 To use the services from another Docker Compose project, attach that project to the same network:
