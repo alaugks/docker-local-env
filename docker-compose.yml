@@ -55,14 +55,14 @@ services:
       MARIADB_PASSWORD: dev-password
 
   # PostgreSQL 18.7
-  postgres-18:
+  postgres-18-7:
     image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
-    container_name: postgres-18
+    container_name: postgres-18-7
     ports:
       - "15432:5432"
     volumes:
       # PostgreSQL 18+ keeps its data in a versioned subdirectory of this path
-      - postgres-18:/var/lib/postgresql
+      - postgres-18-7:/var/lib/postgresql
     networks:
       - local_network
     restart: always
@@ -186,8 +186,8 @@ volumes:
     name: mariadb-10-6
   mariadb-10-9:
     name: mariadb-10-9
-  postgres-18:
-    name: postgres-18
+  postgres-18-7:
+    name: postgres-18-7
   redis-7-2:
     name: redis-7-2
   valkey-8-1:

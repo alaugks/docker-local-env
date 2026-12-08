@@ -67,7 +67,7 @@
         </tr>
         <tr>
             <td>PostgreSQL 18.7</td>
-            <td>postgres-18</td>
+            <td>postgres-18-7</td>
             <td>15432:5432</td>
             <td>local_network</td>
             <td>
