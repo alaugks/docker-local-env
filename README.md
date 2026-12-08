@@ -66,6 +66,17 @@
             </td>
         </tr>
         <tr>
+            <td>PostgreSQL 18.7</td>
+            <td>postgres-18</td>
+            <td>15432:5432</td>
+            <td>local_network</td>
+            <td>
+                DefaultDatabase: dev-database<br>
+                DefaultUser: dev-user (superuser)<br>
+                DefaultPassword: dev-password<br>
+            </td>
+        </tr>
+        <tr>
             <td>Redis 7.2.17</td>
             <td>redis-7-2</td>
             <td>16379:6379</td>
