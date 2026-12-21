@@ -85,7 +85,7 @@ services:
 
   # ValKey 8.1.10
   valkey-8-1:
-    image: valkey/valkey:8.1.12-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    image: valkey/valkey:8.1.13-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
     container_name: valkey-8-1
     ports:
       - "26379:6379"
