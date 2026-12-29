@@ -84,14 +84,14 @@
             <td></td>
         </tr>
         <tr>
-            <td>ValKey 8.1.12</td>
+            <td>ValKey 8.1.13</td>
             <td>valkey-8-1</td>
             <td>26379:6379</td>
             <td>local_network</td>
             <td></td>
         </tr>
         <tr>
-            <td>MongoDB 7.0.48</td>
+            <td>MongoDB 7.0.50</td>
             <td>mongo-7-0</td>
             <td>27017:27017</td>
             <td>local_network</td>
